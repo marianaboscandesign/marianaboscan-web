@@ -55,11 +55,16 @@ def categorias_de(e):
     """Un proyecto puede estar en varias categorías: la principal (cat) más las que mencione su título."""
     if e.get('cats'): return list(e['cats'])
     t = (e['marca'] + ' ' + e.get('den', '') + ' ' + e.get('des', '')).lower()
-    reglas = [('branding', r'brand|identity|identidad|logo|marca'), ('web', r'web|\bui\b|\bux\b|landing|shopify|sitio'),
+    reglas = [('infografia', r'infograf|infograph'), ('informe', r'annual report|informe anual|reporte anual'), ('branding', r'brand|identity|identidad|logo|marca'), ('web', r'web|\bui\b|\bux\b|landing|shopify|sitio'),
               ('social', r'social|redes'), ('packaging', r'packag|empaque'), ('editorial', r'editorial|report|informe|catalog|flyer'),
               ('video', r'video|campaign|campa')]
     cs = [e.get('cat', 'branding')] + [c for c, rx in reglas if re.search(rx, t)]
     return list(dict.fromkeys(c for c in cs if c in CATS))
+def categorias_p(p):
+    """Categorías de un proyecto de Adobe Portfolio: la de META más 'informe' si es un informe anual."""
+    marca, des, den, cat = META[p['s']]
+    return [cat] + (['informe'] if re.search(r'annual report|informe anual', (marca + ' ' + des + ' ' + den).lower()) else [])
+def etiquetas(cs, lang): return ' · '.join(CATS[c][0 if lang == 'es' else 1] for c in cs)
 for _e in NUEVOS:
     for _k in ('marca', 'des', 'den'): _e[_k] = limpio(_e.get(_k, ''))
     _m = re.search(r'/gallery/\d+/([^/?#]+)', _e['link'])
@@ -96,7 +101,8 @@ HOME_NUEVOS = 3   # cuántos proyectos nuevos de Behance se muestran primero en 
 DESTACADOS = ['disidente-studio-brand-identity', 'usphysique-brand-book', 'edunova-web-design-ui',
               'chontadooroh-republic-packaging-design', 'spa-magical-hands-brand-identity', 'huba-kindergarten-visual-identity-ad-design']
 CATS = {'branding': ('Branding', 'Branding'), 'web': ('Web', 'Web'), 'social': ('Social media', 'Social media'),
-        'editorial': ('Editorial', 'Editorial'), 'packaging': ('Empaques', 'Packaging'), 'video': ('Video y campañas', 'Video & campaigns')}
+        'editorial': ('Editorial', 'Editorial'), 'packaging': ('Empaques', 'Packaging'), 'video': ('Video y campañas', 'Video & campaigns'),
+        'infografia': ('Infografías', 'Infographics'), 'informe': ('Informes anuales', 'Annual reports')}
 
 # páginas: clave -> (ruta ES, ruta EN)
 # inglés en la raíz (idioma por defecto), español bajo /es/
@@ -436,8 +442,8 @@ def tarjeta(p, lang, aqui, n):
     marca, des, den, cat = META[p['s']]
     desc = des if lang == 'es' else den
     href = rel(aqui, proy_ruta(p['s'], lang))
-    return (f'<li data-cat="{cat}"><a class="tarjeta" href="{href}"><div class="img">{img_portada(p, marca + " — " + desc, aqui)}</div>'
-            f'<div class="meta"><span class="num" aria-hidden="true">{n:02d}</span><div><h3>{esc(marca)}</h3><p>{esc(desc)} · {esc(CATS[cat][0 if lang == "es" else 1])}</p></div></div></a></li>')
+    return (f'<li data-cat="{" ".join(categorias_p(p))}"><a class="tarjeta" href="{href}"><div class="img">{img_portada(p, marca + " — " + desc, aqui)}</div>'
+            f'<div class="meta"><span class="num" aria-hidden="true">{n:02d}</span><div><h3>{esc(marca)}</h3><p>{esc(desc)}</p><p class="etq">{esc(etiquetas(categorias_p(p), lang))}</p></div></div></a></li>')
 
 
 def cover_img(e, alt, aqui):
@@ -458,7 +464,7 @@ def tarjeta_ext(e, lang, n, aqui):
     else: enlace = f'href="{esc(e["link"])}" target="_blank" rel="noopener"'   # hasta tener las imágenes, abre Behance
     flecha = '' if e.get('imgs') else ' ↗'
     return (f'<li data-cat="{" ".join(categorias_de(e))}"><a class="tarjeta" {enlace}><div class="img">{cover_img(e, e["marca"] + " — " + desc, aqui)}</div>'
-            f'<div class="meta"><span class="num" aria-hidden="true">{n:02d}</span><div><h3>{esc(e["marca"])}</h3><p>{esc(desc)} · {esc(CATS[cat][0 if lang == "es" else 1])}{flecha}</p></div></div></a></li>')
+            f'<div class="meta"><span class="num" aria-hidden="true">{n:02d}</span><div><h3>{esc(e["marca"])}</h3><p>{esc(desc)}{flecha}</p><p class="etq">{esc(etiquetas(categorias_de(e), lang))}</p></div></div></a></li>')
 
 
 def pagina_proyecto_ext(e, lang):
@@ -478,7 +484,7 @@ def pagina_proyecto_ext(e, lang):
         else: piezas.append([img])
     piezas = [f'<div class="serie">{"".join(g)}</div>' for g in piezas]
     web_btn = (f'<a class="btn primario" href="{esc(e["web"])}" target="_blank" rel="noopener">{"Visitar la página en vivo" if lang == "es" else "Visit the live site"} ↗</a>' if e.get('web') else '')
-    cuerpo = cab_int(CATS[e.get('cat', 'branding')][0 if lang == 'es' else 1], esc(e['marca']), esc(desc)) + f'''
+    cuerpo = cab_int(etiquetas(categorias_de(e), lang), esc(e['marca']), esc(desc)) + f'''
 <section class="wrap pila-int"><div class="pila">{''.join(piezas)}</div>
 <div class="pager"><a class="btn" href="{rel(aqui, ruta('portafolio', lang))}">← {esc(t['volver'])}</a>{web_btn}</div></section>''' + cta_interna(lang, aqui)
     otra = proy_ruta(e['slug'], 'en' if lang == 'es' else 'es')
@@ -1102,7 +1108,7 @@ def pagina_cv():
 def pagina_portafolio(lang):
     t = UI[lang]; aqui = ruta('portafolio', lang)
     usadas = []
-    for c in [META[p['s']][3] for p in D['proyectos']] + [c for e in NUEVOS for c in categorias_de(e)]:
+    for c in [c for p in D['proyectos'] for c in categorias_p(p)] + [c for e in NUEVOS for c in categorias_de(e)]:
         if c not in usadas: usadas.append(c)
     orden = [c for c in CATS if c in usadas]
     filtros = f'<button type="button" data-f="todos" aria-pressed="true">{esc(t["todos"])}</button>' + ''.join(
