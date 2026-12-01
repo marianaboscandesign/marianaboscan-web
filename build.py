@@ -35,7 +35,14 @@ if os.path.exists(_nf):
 _pd = os.path.join(AQUI, 'data', 'propios')
 if os.path.isdir(_pd):
     for _f in sorted(os.listdir(_pd)):
-        if _f.endswith('.json'): NUEVOS.append(json.load(open(os.path.join(_pd, _f), encoding='utf-8')))
+        if not _f.endswith('.json'): continue
+        _p = json.load(open(os.path.join(_pd, _f), encoding='utf-8'))
+        # si el proyecto ya llegó desde Behance (mismo ID de galería o misma marca), el propio lo reemplaza para que no salga dos veces
+        _g = re.search(r'/gallery/(\d+)', _p.get('link', ''))
+        _mk = re.sub(r'[^a-z0-9]+', '', _p['marca'].lower())
+        NUEVOS = [x for x in NUEVOS if not ((_g and re.search(r'/gallery/' + _g.group(1) + r'\b', x.get('link', '')))
+                                            or re.sub(r'[^a-z0-9]+', '', x.get('marca', '').lower()).startswith(_mk))]
+        NUEVOS.append(_p)
 NUEVOS = sorted(NUEVOS, key=lambda e: e.get('fecha', ''), reverse=True)
 def limpio(t):
     """Arregla textos con entidades HTML (&amp; → &) aunque vengan doblemente codificados."""
