@@ -1126,3 +1126,7 @@ html.mo .sw,.hf-h1 .w,.hc-h1 .w{padding:.14em .16em .26em;margin:-.14em -.16em -
 
 .tarjeta .etq{margin-top:6px;font-size:12px;line-height:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave);opacity:.8}
 .tarjeta .etq{text-wrap:balance}
+
+/* servicios: la última tarjeta ocupa el ancho completo si queda sola en su fila */
+.serv-grid .serv-card:last-child:nth-child(3n+1){grid-column:1/-1}
+.sp-grid > li:last-child:nth-child(2n+1){grid-column:1/-1}
