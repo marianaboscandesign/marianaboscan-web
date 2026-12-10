@@ -318,13 +318,18 @@ def btn_contacto(lang, aqui, texto=None, primario=True):
 def cta_final(lang, aqui, k=None):
     u = SERV_UI[lang]
     otros = ''
-    if k:
+    if False:
         otros = f'<p class="otros-t">{esc(u["otros"])}</p><ul class="otros">' + ''.join(f'<li><a class="btn" href="{rel(aqui, ruta_serv(o, lang))}">{esc(SERVICIOS[o][lang]["nav"])}</a></li>' for o in ORDEN if o != k) + '</ul>'
     return f'''<section class="wrap seccion" id="contacto"><div class="panel cta-final rev"><h2>{esc(u['cta_h'])}</h2><p class="lead">{esc(u['cta_p'])}</p><div class="btns">{botones_contacto(lang)}</div>{otros}</div></section>'''
 
 
 PARA_ICO = {'branding': ['i_spark', 'i_refresh', 'i_team'], 'sistemas': ['i_growth', 'i_team', 'capas'], 'web': ['pantalla', 'i_refresh', 'i_mega'],
             'tiendas': ['i_cart', 'i_growth', 'capas'], 'social': ['chat', 'i_clock', 'i_mega'], 'editorial': ['libro', 'i_growth', 'i_mega']}
+
+
+def porque_bloque(lang, aqui, u, items):
+    foto = img_escena(aqui, SOBRE_LOCAL or HERO_LOCAL, UI[lang]['foto_alt'], attrs='loading="lazy"')
+    return f'<section class="wrap seccion"><div class="porque rev"><figure class="por-foto">{foto}</figure><div class="por-txt"><h2>{esc(u["porque"])}</h2><ul class="porque-l">{items}</ul></div></div></section>'
 
 
 def pagina_servicio(k, lang):
@@ -337,7 +342,7 @@ def pagina_servicio(k, lang):
     pasos = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><span class="n">{i + 1:02d}</span><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(c['pasos']))
     ent = ''.join(f'<li>{esc(e)}</li>' for e in x['entregables'])
     porque = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items']))
-    porque_html = f'<section class="wrap seccion"><div class="porque"><h2 class="rev">{esc(u["porque"])}</h2><ul class="porque-l">{porque}</ul></div></section>'
+    porque_html = porque_bloque(lang, aqui, u, porque)
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in c['faq'])
     ps = [p for p in D['proyectos'] if META[p['s']][3] == S['cat']][:3] if S['cat'] else []
     rel_html = ''.join(tarjeta(p, lang, aqui, i + 1) for i, p in enumerate(ps))
@@ -347,7 +352,7 @@ def pagina_servicio(k, lang):
 <h1>{h1_html(c['h1'])}</h1><p class="lead">{esc(c['intro'][0])}</p><div class="btns">{btn_contacto(lang, aqui)}{'<a class="btn" href="#proyectos">' + esc(u['ver_proy']) + '</a>' if ps else ''}</div></div>
 <div class="serv-hero-v">{vis}</div></section>
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['para'])}</h2><ul class="tres">{para}</ul></section>
-<section class="wrap seccion"><div class="cab-inc"><h2>{esc(u['incluye'])}</h2><p class="lead sm">{esc(c['intro'][1])}</p></div><ul class="inc-grid">{inc}</ul></section>
+<section class="wrap seccion"><div class="cab-inc"><h2>{esc(u['incluye'])}</h2></div><ul class="inc-grid">{inc}</ul></section>
 {banda}
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['proceso'])}</h2><ol class="pasos">{pasos}</ol></section>
 <section class="wrap seccion"><div class="panel entregables rev"><h2 class="h3">{esc(u['ent'])}</h2><ul class="pildoras">{ent}</ul></div></section>
@@ -380,7 +385,7 @@ def pagina_servicios(lang):
     cuerpo = f'''<section class="cab-pagina wrap"><h1>{h1_html(u['pag_h1'])}</h1><p class="lead">{esc(u['pag_lead'])}</p></section>
 <section class="wrap"><ul class="sp-grid">{cards}</ul></section>
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['proceso_h'])}</h2><ol class="pasos">{pasos}</ol></section>
-<section class="wrap seccion"><div class="porque"><h2 class="rev">{esc(u['porque'])}</h2><ul class="porque-l">{''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items']))}</ul></div></section>
+{porque_bloque(lang, aqui, u, ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items'])))}
 {cta_final(lang, aqui)}'''
     desc = u['pag_lead']
     return pagina(lang, aqui, 'servicios', f"{u['h2']} | Mariana Boscán", desc, cuerpo, ruta('servicios', 'en' if lang == 'es' else 'es'),
