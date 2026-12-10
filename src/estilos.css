@@ -1141,15 +1141,17 @@ html.mo .sw,.hf-h1 .w,.hc-h1 .w{padding:.14em .16em .26em;margin:-.14em -.16em -
 .cab-inc{display:grid;gap:var(--e4);max-width:720px;margin-bottom:var(--e8)}
 .cab-inc h2{margin:0}.cab-inc .lead{margin:0;text-wrap:balance}
 .inc-grid{grid-auto-rows:1fr}
-.inc-grid li{align-items:center;min-height:104px;padding:var(--e5) var(--e6)}
+.inc-grid li{align-items:center;min-height:104px;padding:var(--e4) var(--e6)}
 .inc-grid p{text-wrap:balance}
 .inc-grid .ok{flex:none}
-/* Por qué trabajar conmigo: filas con línea, sin tarjetas */
-.porque{display:grid;gap:var(--e8)}
-@media(min-width:900px){.porque{grid-template-columns:.8fr 1.2fr;gap:var(--e16);align-items:start}}
-.porque h2{margin:0}
-.porque-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
-.porque-l li{display:grid;gap:var(--e2);padding:var(--e6) 0;border-bottom:1px solid var(--linea)}
-@media(min-width:700px){.porque-l li{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--e8);align-items:baseline}}
-.porque-l h3{margin:0;font-size:clamp(20px,2vw,26px);line-height:1.15}
+/* Por qué trabajar conmigo: panel lavanda con retrato */
+.porque{display:grid;gap:var(--e8);padding:var(--e6);border-radius:32px;background:linear-gradient(135deg,#e6e8fa 0%,#f9dff3 60%,#f6e3df 100%);align-items:center}
+@media(min-width:900px){.porque{grid-template-columns:.85fr 1.15fr;gap:var(--e12);padding:var(--e8)}}
+.por-foto{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/5;max-height:560px;background:#14141e}
+.por-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.por-txt h2{margin:0 0 var(--e6)}
+.porque-l{list-style:none;margin:0;padding:0;display:grid;gap:var(--e4)}
+.porque-l li{position:relative;padding-left:var(--e8)}
+.porque-l li::before{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%;background:#14141e;box-shadow:0 0 0 6px rgba(20,20,30,.08)}
+.porque-l h3{margin:0 0 var(--e1);font-size:clamp(20px,2vw,26px);line-height:1.15}
 .porque-l p{margin:0;color:var(--texto-suave);text-wrap:balance}
