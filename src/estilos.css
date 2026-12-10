@@ -1130,3 +1130,26 @@ html.mo .sw,.hf-h1 .w,.hc-h1 .w{padding:.14em .16em .26em;margin:-.14em -.16em -
 /* servicios: la última tarjeta ocupa el ancho completo si queda sola en su fila */
 .serv-grid .serv-card:last-child:nth-child(3n+1){grid-column:1/-1}
 .sp-grid > li:last-child:nth-child(2n+1){grid-column:1/-1}
+
+/* ===== páginas de servicio: ajustes ===== */
+/* Ideal para: icono en vez de número */
+.tres li{display:flex;flex-direction:column;align-items:flex-start}
+.tres .pi{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--lavanda-suave);color:#14141e;margin-bottom:var(--e4)}
+.tres .pi .ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tres h3{text-wrap:balance}.tres p{text-wrap:pretty}
+/* Qué incluye: cabecera a una columna y tarjetas del mismo alto */
+.cab-inc{display:grid;gap:var(--e4);max-width:720px;margin-bottom:var(--e8)}
+.cab-inc h2{margin:0}.cab-inc .lead{margin:0;text-wrap:balance}
+.inc-grid{grid-auto-rows:1fr}
+.inc-grid li{align-items:center;min-height:104px;padding:var(--e5) var(--e6)}
+.inc-grid p{text-wrap:balance}
+.inc-grid .ok{flex:none}
+/* Por qué trabajar conmigo: filas con línea, sin tarjetas */
+.porque{display:grid;gap:var(--e8)}
+@media(min-width:900px){.porque{grid-template-columns:.8fr 1.2fr;gap:var(--e16);align-items:start}}
+.porque h2{margin:0}
+.porque-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.porque-l li{display:grid;gap:var(--e2);padding:var(--e6) 0;border-bottom:1px solid var(--linea)}
+@media(min-width:700px){.porque-l li{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--e8);align-items:baseline}}
+.porque-l h3{margin:0;font-size:clamp(20px,2vw,26px);line-height:1.15}
+.porque-l p{margin:0;color:var(--texto-suave);text-wrap:balance}
