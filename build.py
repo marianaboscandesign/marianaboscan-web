@@ -320,7 +320,11 @@ def cta_final(lang, aqui, k=None):
     otros = ''
     if k:
         otros = f'<p class="otros-t">{esc(u["otros"])}</p><ul class="otros">' + ''.join(f'<li><a class="btn" href="{rel(aqui, ruta_serv(o, lang))}">{esc(SERVICIOS[o][lang]["nav"])}</a></li>' for o in ORDEN if o != k) + '</ul>'
-    return f'''<section class="wrap seccion"><div class="panel cta-final rev"><h2>{esc(u['cta_h'])}</h2><p class="lead">{esc(u['cta_p'])}</p><div class="btns">{botones_contacto(lang)}</div>{otros}</div></section>'''
+    return f'''<section class="wrap seccion" id="contacto"><div class="panel cta-final rev"><h2>{esc(u['cta_h'])}</h2><p class="lead">{esc(u['cta_p'])}</p><div class="btns">{botones_contacto(lang)}</div>{otros}</div></section>'''
+
+
+PARA_ICO = {'branding': ['i_spark', 'i_refresh', 'i_team'], 'sistemas': ['i_growth', 'i_team', 'capas'], 'web': ['pantalla', 'i_refresh', 'i_mega'],
+            'tiendas': ['i_cart', 'i_growth', 'capas'], 'social': ['chat', 'i_clock', 'i_mega'], 'editorial': ['libro', 'i_growth', 'i_mega']}
 
 
 def pagina_servicio(k, lang):
@@ -329,10 +333,11 @@ def pagina_servicio(k, lang):
     vis = serv_img(k, 'hero', aqui, c['titulo'], lazy=False) or f'<span class="sv-ico">{ico2(S["icono"])}</span>'
     banda_img = serv_img(k, 'banda', aqui, x['frase'])
     inc = ''.join(f'<li class="rev" style="--d:{i * .05:.2f}s"><span class="ok" aria-hidden="true"></span><p>{esc(t_)}</p></li>' for i, t_ in enumerate(c['incluye']))
-    para = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><span class="n">{i + 1:02d}</span><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(x['para']))
+    para = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><span class="pi">{ico2(PARA_ICO[k][i])}</span><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(x['para']))
     pasos = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><span class="n">{i + 1:02d}</span><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(c['pasos']))
     ent = ''.join(f'<li>{esc(e)}</li>' for e in x['entregables'])
     porque = ''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items']))
+    porque_html = f'<section class="wrap seccion"><div class="porque"><h2 class="rev">{esc(u["porque"])}</h2><ul class="porque-l">{porque}</ul></div></section>'
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in c['faq'])
     ps = [p for p in D['proyectos'] if META[p['s']][3] == S['cat']][:3] if S['cat'] else []
     rel_html = ''.join(tarjeta(p, lang, aqui, i + 1) for i, p in enumerate(ps))
@@ -342,11 +347,11 @@ def pagina_servicio(k, lang):
 <h1>{h1_html(c['h1'])}</h1><p class="lead">{esc(c['intro'][0])}</p><div class="btns">{btn_contacto(lang, aqui)}{'<a class="btn" href="#proyectos">' + esc(u['ver_proy']) + '</a>' if ps else ''}</div></div>
 <div class="serv-hero-v">{vis}</div></section>
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['para'])}</h2><ul class="tres">{para}</ul></section>
-<section class="wrap seccion"><div class="cab-sec"><h2>{esc(u['incluye'])}</h2><p class="lead sm">{esc(c['intro'][1])}</p></div><ul class="inc-grid">{inc}</ul></section>
+<section class="wrap seccion"><div class="cab-inc"><h2>{esc(u['incluye'])}</h2><p class="lead sm">{esc(c['intro'][1])}</p></div><ul class="inc-grid">{inc}</ul></section>
 {banda}
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['proceso'])}</h2><ol class="pasos">{pasos}</ol></section>
 <section class="wrap seccion"><div class="panel entregables rev"><h2 class="h3">{esc(u['ent'])}</h2><ul class="pildoras">{ent}</ul></div></section>
-{bloque_rel}<section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['porque'])}</h2><ul class="cuatro">{porque}</ul></section>
+{bloque_rel}{porque_html}
 <section class="wrap seccion"><div class="dos"><div><h2>{esc(u['faq'])}</h2></div><div class="faq">{faq}</div></div></section>
 {cta_final(lang, aqui, k)}'''
     esq = jsonld({'@context': 'https://schema.org', '@graph': [
@@ -360,7 +365,7 @@ def pagina_servicio(k, lang):
             {'@type': 'ListItem', 'position': 2, 'name': u['servicios'], 'item': url_abs(ruta('servicios', lang))},
             {'@type': 'ListItem', 'position': 3, 'name': c['titulo'], 'item': url_abs(aqui)}]}]})
     return pagina(lang, aqui, 'servicios', f"{c['titulo']} | Mariana Boscán", c['desc'], cuerpo, ruta_serv(k, 'en' if lang == 'es' else 'es'), extra_head=esq,
-                  extra_body=f'<script src="{rel(aqui, "animar.js")}" defer></script>', body_class='servicio')
+                  extra_body=INT_JS(aqui), body_class='servicio interna')
 
 
 def pagina_servicios(lang):
@@ -375,11 +380,11 @@ def pagina_servicios(lang):
     cuerpo = f'''<section class="cab-pagina wrap"><h1>{h1_html(u['pag_h1'])}</h1><p class="lead">{esc(u['pag_lead'])}</p></section>
 <section class="wrap"><ul class="sp-grid">{cards}</ul></section>
 <section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['proceso_h'])}</h2><ol class="pasos">{pasos}</ol></section>
-<section class="wrap seccion"><h2 class="rev" style="margin-bottom:var(--e8)">{esc(u['porque'])}</h2><ul class="cuatro">{''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items']))}</ul></section>
+<section class="wrap seccion"><div class="porque"><h2 class="rev">{esc(u['porque'])}</h2><ul class="porque-l">{''.join(f'<li class="rev" style="--d:{i * .08:.2f}s"><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(u['porque_items']))}</ul></div></section>
 {cta_final(lang, aqui)}'''
     desc = u['pag_lead']
     return pagina(lang, aqui, 'servicios', f"{u['h2']} | Mariana Boscán", desc, cuerpo, ruta('servicios', 'en' if lang == 'es' else 'es'),
-                  extra_body=f'<script src="{rel(aqui, "animar.js")}" defer></script>')
+                  extra_body=INT_JS(aqui), body_class='servicio interna')
 
 
 def contacto_form(lang):
@@ -643,6 +648,13 @@ if not MOSTRAR_SERVICIOS:   # textos para reclutadores y agencias (sin servicios
     SERV_UI['es'].update(cta_h='Conversemos', cta_p='Cuéntame sobre tu proyecto, tu equipo o la oportunidad que tienes en mente.', cta_b='Escríbeme')
     SERV_UI['en'].update(cta_h='Let’s talk', cta_p='Tell me about your project, your team or the opportunity you have in mind.', cta_b='Get in touch')
 ICONOS_EXTRA = {
+ 'i_spark': '<path d="m12 3 2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/>',
+ 'i_refresh': '<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+ 'i_team': '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.3"/><path d="M17 14c2.6 0 4 1.4 4 4"/>',
+ 'i_growth': '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
+ 'i_cart': '<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+ 'i_mega': '<path d="M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6"/>',
+ 'i_clock': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
  'pantalla': '<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16.5V20"/>',
  'libro': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
  'chat': '<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/>',
