@@ -858,7 +858,7 @@ def cine(lang, aqui, tag='h2'):
 
 HC['es'].update(cv='Descargar CV', cv_t='Descargar mi CV en PDF', sobre_f=[('capas', 'Marca y digital', 'Identidades, sitios web, tiendas online y landing pages coherentes entre canales.'), ('birrete', 'Diseño accesible', 'Contraste, legibilidad y claridad para que cualquier persona pueda usarlo.'), ('estrella', 'Diseño + IA', 'Exploro cómo la tecnología amplía la forma en que creamos.')])
 HC['en'].update(cv='Download CV', cv_t='Download my CV as a PDF', sobre_f=[('capas', 'Brand and digital', 'Identities, websites, online stores and landing pages that stay consistent across channels.'), ('birrete', 'Accessible design', 'Contrast, legibility and clarity so anyone can read and use it.'), ('estrella', 'Design + AI', 'Exploring how technology expands the way we create.')])
-CV_PDF = 'cv-mariana-boscan/Mariana-Boscan-CV.pdf'
+CV_PDF = {'en': 'cv-mariana-boscan/Mariana-Boscan-CV.pdf', 'es': 'cv-mariana-boscan/Mariana-Boscan-CV-ES.pdf'}
 
 
 def bio(lang, aqui):
@@ -868,7 +868,7 @@ def bio(lang, aqui):
     return f'''<section class="pantalla fondo-suave" id="sobre" data-nombre="{esc(t['secciones'][3])}" data-nav="sobre"><div class="wrap"><div class="sobre-v">
 <figure class="sobre-foto rev"><img src="{rel(aqui, 'img/')}sobre-retrato.webp" alt="{esc(t['foto_alt'])}" loading="lazy" width="1190" height="1322"></figure>
 <div class="sobre rev" style="--d:.12s"><p class="etiqueta">{ico('estrella')}<span>{esc(h['et_sobre'])}</span></p><h2>{h1_html(t['sobre_h1'])}</h2>{ps}
-<p class="btns"><a class="btn primario" href="{rel(aqui, CV_PDF)}" download aria-label="{esc(h['cv_t'])}"><span>{esc(h['cv'])}</span><i class="chip">{ico('flecha')}</i></a></p></div></div></div></section>'''
+<p class="btns"><a class="btn primario" href="{rel(aqui, CV_PDF[lang])}" download aria-label="{esc(h['cv_t'])}"><span>{esc(h['cv'])}</span><i class="chip">{ico('flecha')}</i></a></p></div></div></div></section>'''
 
 
 def experiencia(lang):
@@ -1096,12 +1096,18 @@ def cta_interna(lang, aqui):
     return cta_home(lang, aqui).replace(' data-nav="contacto"', '').replace(' data-nombre=', ' data-x=')
 
 
-def pagina_cv():
-    lang = 'en'; aqui = 'cv-mariana-boscan/'
-    cab = cab_int('Curriculum vitae', 'Mariana <span class="serif">Boscán</span>', 'Senior Graphic Designer based in Bogotá, Colombia',
-        extra='''<p class="btns"><a class="btn primario" href="Mariana-Boscan-CV.pdf" download><span>Download PDF</span><i class="chip">''' + ico('flecha') + '''</i></a><a class="btn" href="Mariana-Boscan-CV.pdf" target="_blank" rel="noopener"><span>Open full size</span></a><a class="btn" href="../work/"><span>View my portfolio</span></a></p>''')
-    hoja = '<section class="wrap hoja-int"><div class="hoja rev"><img src="cv-preview.webp" width="2040" height="3370" alt="Curriculum vitae of Mariana Boscán, Senior Graphic Designer. Download the PDF for the full text."></div></section>'
-    return pagina(lang, aqui, 'cv', 'Mariana Boscán — CV', 'Curriculum vitae of Mariana Boscán, Senior Graphic Designer.', cab + hoja + cta_interna(lang, aqui), 'es/',
+def pagina_cv(lang='en'):
+    es = lang == 'es'
+    aqui = 'es/cv-mariana-boscan/' if es else 'cv-mariana-boscan/'
+    pdf = rel(aqui, CV_PDF[lang]); prev = rel(aqui, 'cv-mariana-boscan/') + ('cv-preview-es.webp' if es else 'cv-preview.webp')
+    tx = ({'et': 'Currículum vitae', 'sub': 'Diseñadora gráfica senior en Bogotá, Colombia', 'd': 'Descargar PDF', 'o': 'Abrir en tamaño completo', 'p': 'Ver mi portafolio',
+           'alt': 'Currículum vitae de Mariana Boscán, diseñadora gráfica senior. Descarga el PDF para ver el texto completo.', 'tt': 'Mariana Boscán — CV', 'de': 'Currículum vitae de Mariana Boscán, diseñadora gráfica senior.'} if es else
+          {'et': 'Curriculum vitae', 'sub': 'Senior Graphic Designer based in Bogotá, Colombia', 'd': 'Download PDF', 'o': 'Open full size', 'p': 'View my portfolio',
+           'alt': 'Curriculum vitae of Mariana Boscán, Senior Graphic Designer. Download the PDF for the full text.', 'tt': 'Mariana Boscán — CV', 'de': 'Curriculum vitae of Mariana Boscán, Senior Graphic Designer.'})
+    cab = cab_int(tx['et'], 'Mariana <span class="serif">Boscán</span>', tx['sub'],
+        extra=f'''<p class="btns"><a class="btn primario" href="{pdf}" download><span>{tx['d']}</span><i class="chip">''' + ico('flecha') + f'''</i></a><a class="btn" href="{pdf}" target="_blank" rel="noopener"><span>{tx['o']}</span></a><a class="btn" href="{rel(aqui, ruta('portafolio', lang))}"><span>{tx['p']}</span></a></p>''')
+    hoja = f'<section class="wrap hoja-int"><div class="hoja rev"><img src="{prev}" width="2040" height="3370" alt="{tx['alt']}"></div></section>'
+    return pagina(lang, aqui, 'cv', tx['tt'], tx['de'], cab + hoja + cta_interna(lang, aqui), 'cv-mariana-boscan/' if es else 'es/cv-mariana-boscan/',
                   extra_body=INT_JS(aqui), body_class='interna cv-int', robots='noindex,nofollow,noarchive,nosnippet')
 
 
@@ -1198,8 +1204,8 @@ def main():
     os.makedirs(os.path.join(DIST, 'cierre'), exist_ok=True)
     shutil.copy(os.path.join(AQUI, 'src', 'cierre.html'), os.path.join(DIST, 'cierre', 'index.html'))
     os.makedirs(os.path.join(DIST, 'cv-mariana-boscan'), exist_ok=True)   # CV: fuera del sitemap y noindex
-    for f in ('Mariana-Boscan-CV.pdf', 'cv-preview.webp'): shutil.copy(os.path.join(AQUI, 'src', 'cv', f), os.path.join(DIST, 'cv-mariana-boscan', f))
-    escribir('cv-mariana-boscan/', pagina_cv())
+    for f in ('Mariana-Boscan-CV.pdf', 'Mariana-Boscan-CV-ES.pdf', 'cv-preview.webp', 'cv-preview-es.webp'): shutil.copy(os.path.join(AQUI, 'src', 'cv', f), os.path.join(DIST, 'cv-mariana-boscan', f))
+    escribir('cv-mariana-boscan/', pagina_cv('en')); escribir('es/cv-mariana-boscan/', pagina_cv('es'))
     os.makedirs(os.path.join(DIST, 'cv-mariana-hkxmcj9e'), exist_ok=True)   # enlace anterior: redirige al nuevo
     open(os.path.join(DIST, 'cv-mariana-hkxmcj9e', 'index.html'), 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>CV</title><meta http-equiv="refresh" content="0; url=../cv-mariana-boscan/"><a href="../cv-mariana-boscan/">CV</a>')
     if os.path.isdir(SRC_IMG): shutil.copytree(SRC_IMG, os.path.join(DIST, 'img'))
