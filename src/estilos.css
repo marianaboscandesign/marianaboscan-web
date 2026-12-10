@@ -1155,3 +1155,14 @@ html.mo .sw,.hf-h1 .w,.hc-h1 .w{padding:.14em .16em .26em;margin:-.14em -.16em -
 .porque-l li::before{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%;background:#14141e;box-shadow:0 0 0 6px rgba(20,20,30,.08)}
 .porque-l h3{margin:0 0 var(--e1);font-size:clamp(20px,2vw,26px);line-height:1.15}
 .porque-l p{margin:0;color:var(--texto-suave);text-wrap:balance}
+
+/* ===== página oculta de agenda ===== */
+.agenda{display:grid;gap:var(--e8);padding-bottom:var(--e12)}
+.agenda-n{list-style:none;margin:0;padding:0;display:grid;gap:var(--e4)}
+@media(min-width:760px){.agenda-n{grid-template-columns:repeat(3,1fr)}}
+.agenda-n li{padding:var(--e6);border-radius:var(--r-lg);background:var(--lavanda-suave)}
+.agenda-n h3{margin:0 0 var(--e1);font-size:20px}.agenda-n p{margin:0;color:var(--texto-suave);text-wrap:balance}
+.agenda-m{border-radius:28px;overflow:hidden;border:1px solid var(--linea);background:#fff}
+.agenda-m iframe{display:block;width:100%;height:760px;border:0}
+@media(max-width:700px){.agenda-m iframe{height:820px}}
+.agenda-o{display:grid;gap:var(--e4);justify-items:center;text-align:center}.agenda-o p{margin:0;color:var(--texto-suave)}
