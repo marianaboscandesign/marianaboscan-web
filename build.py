@@ -12,7 +12,7 @@ SITIO = 'https://www.marianaboscan.com'          # dominio final (canonical, hre
 ENDPOINT = os.environ.get('ENDPOINT', 'https://script.google.com/macros/s/AKfycbyPGrFhGQFpCaKIa1HACdf1oGdl0Xd4BDnkbMsJFDCkpSmVYo_t8LmkTzR0RAoNGSaRxw/exec')  # misma URL /exec del formulario de revisa-logo
 MOSTRAR_SERVICIOS = False  # False = sitio de portafolio para reclutadores: sin servicios ni captación de clientes. True = vuelve todo.
 FORM_LOGO = 'https://revisa.marianaboscan.com'
-EMAIL = 'marianaboscandesign@gmail.com'
+EMAILS = {'es': 'hola@marianaboscan.com', 'en': 'hello@marianaboscan.com'}   # correo principal en español; alias en inglés
 WHATSAPP = 'https://wa.me/573243591199'
 REDES = [('TikTok', 'https://www.tiktok.com/@marianaboscandesign'),
          ('LinkedIn', 'https://www.linkedin.com/in/mariana-boscan/'),
@@ -96,7 +96,7 @@ META = {
  'ula-flyer': ('ULA', 'Flyer', 'Flyer', 'editorial'),
 }
 REDES_ICO = [('TikTok', REDES[0][1], 'tiktok'), ('LinkedIn', REDES[1][1], 'linkedin'), ('Behance', REDES[2][1], 'behance'),
-             ('WhatsApp', WHATSAPP, 'whatsapp'), ('Email', 'mailto:' + EMAIL, 'correo')]
+             ('WhatsApp', WHATSAPP, 'whatsapp')]
 HOME_NUEVOS = 3   # cuántos proyectos nuevos de Behance se muestran primero en el home
 DESTACADOS = ['disidente-studio-brand-identity', 'usphysique-brand-book', 'edunova-web-design-ui',
               'chontadooroh-republic-packaging-design', 'spa-magical-hands-brand-identity', 'huba-kindergarten-visual-identity-ad-design']
@@ -224,7 +224,7 @@ def ico(nombre):
 def pie(lang, aqui=''):
     t = UI[lang]
     serv = ''.join(f'<li><a href="{rel(aqui, ruta_serv(k, lang))}">{esc(SERVICIOS[k][lang]["nav"])}</a></li>' for k in ORDEN)
-    redes = ''.join(f'<li><a class="red" href="{u}" target="_blank" rel="noopener" aria-label="{n}" title="{n}">{ico(i)}</a></li>' for n, u, i in REDES_ICO)
+    redes = ''.join(f'<li><a class="red" href="{u}" target="_blank" rel="noopener" aria-label="{n}" title="{n}">{ico(i)}</a></li>' for n, u, i in REDES_ICO + [('Email', 'mailto:' + EMAILS[lang], 'correo')])
     return f'''<footer class="pie"><div class="wrap fila"><div><small>© {date.today().year} Mariana Boscán · {esc(t['derechos'])}<br>{esc(t['pie'])}</small></div>
 <ul class="redes">{redes}</ul></div>
 {f'<nav class="wrap pie-serv" aria-label="{esc(SERV_UI[lang]["servicios"])}"><ul>{serv}</ul></nav>' if MOSTRAR_SERVICIOS else ''}</footer>'''
@@ -251,12 +251,12 @@ def esquema_home(lang):
     return jsonld({'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebSite', '@id': SITIO + '/#web', 'url': SITIO + '/', 'name': 'Mariana Boscán', 'inLanguage': ['es', 'en']},
         {'@type': 'Person', '@id': SITIO + '/#persona', 'name': 'Mariana Boscán', 'url': SITIO + '/', 'image': SITIO + '/img/og.jpg',
-         'jobTitle': 'Design Team Lead · Diseñadora gráfica senior' if lang == 'es' else 'Design Team Lead · Senior Graphic Designer', 'email': EMAIL,
+         'jobTitle': 'Design Team Lead · Diseñadora gráfica senior' if lang == 'es' else 'Design Team Lead · Senior Graphic Designer', 'email': EMAILS[lang],
          'address': {'@type': 'PostalAddress', 'addressLocality': 'Bogotá', 'addressCountry': 'CO'},
          'sameAs': [REDES[0][1], REDES[1][1], REDES[2][1]],
          'knowsAbout': ['Branding', 'Identidad visual', 'Sistemas de diseño', 'Diseño web', 'UI', 'Diseño editorial', 'Diseño de redes sociales', 'Diseño accesible']},
         *([] if not MOSTRAR_SERVICIOS else [{'@type': 'ProfessionalService', '@id': SITIO + '/#servicio', 'name': 'Mariana Boscán — ' + ('Diseño gráfico' if lang == 'es' else 'Graphic design'), 'url': u,
-         'image': SITIO + '/img/og.jpg', 'telephone': '+573243591199', 'email': EMAIL, 'founder': {'@id': SITIO + '/#persona'},
+         'image': SITIO + '/img/og.jpg', 'telephone': '+573243591199', 'email': EMAILS[lang], 'founder': {'@id': SITIO + '/#persona'},
          'address': {'@type': 'PostalAddress', 'addressLocality': 'Bogotá', 'addressCountry': 'CO'},
          'areaServed': [{'@type': 'Country', 'name': 'Colombia'}, {'@type': 'Place', 'name': 'Worldwide'}], 'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': SERV_UI[lang]['h2'], 'itemListElement': ofertas}}])]})
 
@@ -300,7 +300,7 @@ def WA_BTN(u):
 
 def botones_contacto(lang):
     et = {'es': ('Escríbeme por correo', 'LinkedIn', 'WhatsApp'), 'en': ('Email me', 'Connect on LinkedIn', 'WhatsApp')}[lang]
-    return (f'<a class="btn primario" href="mailto:{EMAIL}">{ico("correo")} {esc(et[0])}</a>'
+    return (f'<a class="btn primario" href="mailto:{EMAILS[lang]}">{ico("correo")} {esc(et[0])}</a>'
             f'<a class="btn" href="{REDES[1][1]}" target="_blank" rel="noopener">{ico("linkedin")} {esc(et[1])}</a>'
             f'<a class="btn" href="{WHATSAPP}" target="_blank" rel="noopener">{ico("whatsapp")} {esc(et[2])}</a>')
 
@@ -346,7 +346,7 @@ def pagina_servicio(k, lang):
 {cta_final(lang, aqui, k)}'''
     esq = jsonld({'@context': 'https://schema.org', '@graph': [
         {'@type': 'Service', 'name': c['titulo'], 'description': c['desc'], 'url': url_abs(aqui), 'serviceType': c['nav'],
-         'provider': {'@type': 'ProfessionalService', 'name': 'Mariana Boscán', 'url': SITIO + '/', 'telephone': '+573243591199', 'email': EMAIL,
+         'provider': {'@type': 'ProfessionalService', 'name': 'Mariana Boscán', 'url': SITIO + '/', 'telephone': '+573243591199', 'email': EMAILS[lang],
                       'address': {'@type': 'PostalAddress', 'addressLocality': 'Bogotá', 'addressCountry': 'CO'}},
          'areaServed': [{'@type': 'Country', 'name': 'Colombia'}, {'@type': 'Place', 'name': 'Worldwide'}]},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in c['faq']]},
@@ -899,7 +899,7 @@ def contacto_seccion(lang, aqui, tag='h2'):
     et = {'es': ('Correo', 'Escríbeme directo'), 'en': ('Email', 'Write to me directly')}[lang]
     return f'''<section class="pantalla" id="contacto" data-nombre="{esc(t['secciones'][5])}" data-nav="contacto"><div class="wrap"><div class="dos contacto-grid"><div class="rev"><{tag} class="gigante-m">{esc(t['contacto_cta'])}</{tag}><p class="lead">{esc(t['contacto_lead'])}</p>
 <div class="btns" style="margin-top:var(--e6)">{botones_contacto(lang)}</div></div>
-<div class="rev" style="--d:.15s"><ul class="datos panel"><li>{ico('correo')}<div><strong>{esc(t['correo'])}</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
+<div class="rev" style="--d:.15s"><ul class="datos panel"><li>{ico('correo')}<div><strong>{esc(t['correo'])}</strong><a href="mailto:{EMAILS[lang]}">{EMAILS[lang]}</a></div></li>
 <li>{ico('linkedin')}<div><strong>LinkedIn</strong><a href="{REDES[1][1]}" target="_blank" rel="noopener">Mariana Boscán</a></div></li>
 <li>{ico('whatsapp')}<div><strong>{esc(t['whatsapp'])}</strong><a href="{WHATSAPP}" target="_blank" rel="noopener">+57 324 359 1199</a></div></li>
 <li>{ico('behance')}<div><strong>Behance</strong><a href="{REDES[2][1]}" target="_blank" rel="noopener">@marianaboscan</a></div></li></ul></div></div></div></section>'''
@@ -936,7 +936,7 @@ def fab(lang):
     return f'''<div class="fab" id="fab"><ul class="fab-menu" id="fab-menu">
 <li style="--k:2"><a href="{REDES[1][1]}" target="_blank" rel="noopener">{ico('linkedin')}<span>{esc(it[2])}</span></a></li>
 <li style="--k:1"><a href="{WHATSAPP}" target="_blank" rel="noopener">{ico('whatsapp')}<span>{esc(it[1])}</span></a></li>
-<li style="--k:0"><a href="mailto:{EMAIL}">{ico('correo')}<span>{esc(it[0])}</span></a></li></ul>
+<li style="--k:0"><a href="mailto:{EMAILS[lang]}">{ico('correo')}<span>{esc(it[0])}</span></a></li></ul>
 <button type="button" class="fab-btn" aria-expanded="false" aria-controls="fab-menu" aria-label="{esc(h['fab_t'])}"><span class="fab-lbl">{esc(h['fab'])}</span><i class="chip"><span class="a">{chat}</span><span class="b">{cerrar}</span></i></button></div>
 <script>(function(){{var f=document.getElementById('fab'),b=f.querySelector('.fab-btn');function c(){{f.classList.remove('abierto');b.setAttribute('aria-expanded','false')}}
 b.addEventListener('click',function(e){{e.stopPropagation();var o=f.classList.toggle('abierto');b.setAttribute('aria-expanded',o?'true':'false')}});
