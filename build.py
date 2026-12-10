@@ -552,7 +552,11 @@ def pagina(lang, aqui, clave, titulo, desc, cuerpo, otra_ruta, og_img=None, extr
     es_ruta, en_ruta = (aqui, otra_ruta) if lang == 'es' else (otra_ruta, aqui)
     # inglés por defecto; si el navegador está en español (y no eligió idioma a mano) se manda a la versión en español
     guardar = "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('lang',a.getAttribute('hreflang'))}catch(_){}}});"
-    ir_es = ("try{if(!localStorage.getItem('lang')){var l=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();if(l.indexOf('es')===0){location.replace(" + json.dumps(rel(aqui, es_ruta)) + "+location.hash)}}}catch(_){}") if lang == 'en' else ''
+    bot = "if(/bot|crawl|spider|slurp|google|bing|lighthouse|facebookexternalhit|preview/i.test(navigator.userAgent||''))return;"
+    sp = "((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().indexOf('es')===0"
+    ir_es = ("(function(){try{" + bot + "if(!localStorage.getItem('lang')&&" + sp + "){location.replace(" + json.dumps(rel(aqui, es_ruta)) + "+location.search+location.hash)}}catch(_){}})();") if lang == 'en' and clave != 'agendar' else ''
+    ir_en = ("(function(){try{" + bot + "if(!localStorage.getItem('lang')&&!(" + sp + ")){location.replace(" + json.dumps(rel(aqui, en_ruta)) + "+location.search+location.hash)}}catch(_){}})();") if lang == 'es' and clave != 'agendar' else ''
+    ir_es += ir_en
     lang_script = f'<script>{ir_es}{guardar}</script>\n'
     canon = url_abs(aqui)
     a = rel(aqui, 'assets/')
@@ -1133,6 +1137,22 @@ def pagina_cv(lang='en'):
                   extra_body=INT_JS(aqui), body_class='interna cv-int', robots='noindex,nofollow,noarchive,nosnippet')
 
 
+AGENDA_ID = 'AcZssZ2YRND2B-bCJRpiMHXB1WXusd97Olm-NxI7ZQVKUKrzeNDgyBjtJ5j_tCG0I7q01i5UCvzES5tM'   # agenda de Google Calendar (citas de 20 min)
+
+
+def pagina_agendar():
+    """Página oculta (noindex, sin enlaces ni sitemap) para agendar una llamada de 20 min con Google Calendar. Solo en español."""
+    lang = 'es'; aqui = 'es/agendar/'
+    tx = {'et': 'Llamada de 20 minutos', 'h1': 'Agenda tu <span class="serif">llamada</span>', 'lead': 'Elige el día y la hora que mejor te funcionen. Conversamos 20 minutos por videollamada sobre tu proyecto y cómo puedo ayudarte.',
+          'n': [('20 minutos', 'Una llamada corta y enfocada.'), ('Por videollamada', 'Recibes el enlace de Google Meet en tu correo.'), ('Sin compromiso', 'Es una conversación para conocernos.')],
+          'o': '¿Prefieres escribirme?', 'tt': 'Agenda una llamada de 20 minutos — Mariana Boscán', 'de': 'Agenda una llamada de 20 minutos con Mariana Boscán.'}
+    src = f'https://calendar.google.com/calendar/appointments/schedules/{AGENDA_ID}?gv=true&hl=es'
+    notas = ''.join(f'<li><h3>{esc(a)}</h3><p>{esc(c)}</p></li>' for a, c in tx['n'])
+    cuerpo = (cab_int(tx['et'], tx['h1'], tx['lead']) + f'<section class="wrap agenda"><ul class="agenda-n">{notas}</ul><div class="agenda-m"><iframe src="{src}" title="{esc(tx["et"])}" loading="lazy" allow="payment"></iframe></div>'
+              f'<div class="agenda-o"><p>{esc(tx["o"])}</p><div class="btns">{botones_contacto(lang)}</div></div></section>')
+    return pagina(lang, aqui, 'agendar', tx['tt'], tx['de'], cuerpo, aqui, extra_body=INT_JS(aqui), body_class='interna agendar', robots='noindex,nofollow,noarchive,nosnippet')
+
+
 def pagina_portafolio(lang):
     t = UI[lang]; aqui = ruta('portafolio', lang)
     usadas = []
@@ -1227,6 +1247,7 @@ def main():
     shutil.copy(os.path.join(AQUI, 'src', 'cierre.html'), os.path.join(DIST, 'cierre', 'index.html'))
     os.makedirs(os.path.join(DIST, 'cv-mariana-boscan'), exist_ok=True)   # CV: fuera del sitemap y noindex
     for f in ('Mariana-Boscan-CV.pdf', 'Mariana-Boscan-CV-ES.pdf', 'cv-preview.webp', 'cv-preview-es.webp'): shutil.copy(os.path.join(AQUI, 'src', 'cv', f), os.path.join(DIST, 'cv-mariana-boscan', f))
+    escribir('es/agendar/', pagina_agendar()); escribir('agendar/', redireccion('agendar/', 'es/agendar/'))   # oculta: fuera del sitemap y noindex
     escribir('cv-mariana-boscan/', pagina_cv('en')); escribir('es/cv-mariana-boscan/', pagina_cv('es'))
     os.makedirs(os.path.join(DIST, 'cv-mariana-hkxmcj9e'), exist_ok=True)   # enlace anterior: redirige al nuevo
     open(os.path.join(DIST, 'cv-mariana-hkxmcj9e', 'index.html'), 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>CV</title><meta http-equiv="refresh" content="0; url=../cv-mariana-boscan/"><a href="../cv-mariana-boscan/">CV</a>')
