@@ -10,6 +10,7 @@ DIST = os.path.join(AQUI, os.environ.get('DIST', 'dist'))
 PREVIEW = bool(os.environ.get('PREVIEW'))  # solo para ver el sitio en una vista previa sin servidor
 SITIO = 'https://www.marianaboscan.com'          # dominio final (canonical, hreflang, sitemap)
 ENDPOINT = os.environ.get('ENDPOINT', 'https://script.google.com/macros/s/AKfycbyPGrFhGQFpCaKIa1HACdf1oGdl0Xd4BDnkbMsJFDCkpSmVYo_t8LmkTzR0RAoNGSaRxw/exec')  # misma URL /exec del formulario de revisa-logo
+SERVICIOS_ACTIVOS = True   # páginas de servicios (landing por servicio) con textos discretos; no aparecen en el menú principal
 MOSTRAR_SERVICIOS = False  # False = sitio de portafolio para reclutadores: sin servicios ni captación de clientes. True = vuelve todo.
 FORM_LOGO = 'https://revisa.marianaboscan.com'
 EMAILS = {'es': 'hola@marianaboscan.com', 'en': 'hello@marianaboscan.com'}   # correo principal en español; alias en inglés
@@ -227,7 +228,7 @@ def pie(lang, aqui=''):
     redes = ''.join(f'<li><a class="red" href="{u}" target="_blank" rel="noopener" aria-label="{n}" title="{n}">{ico(i)}</a></li>' for n, u, i in REDES_ICO + [('Email', 'mailto:' + EMAILS[lang], 'correo')])
     return f'''<footer class="pie"><div class="wrap fila"><div><small>© {date.today().year} Mariana Boscán · {esc(t['derechos'])}<br>{esc(t['pie'])}</small></div>
 <ul class="redes">{redes}</ul></div>
-{f'<nav class="wrap pie-serv" aria-label="{esc(SERV_UI[lang]["servicios"])}"><ul>{serv}</ul></nav>' if MOSTRAR_SERVICIOS else ''}</footer>'''
+{f'<nav class="wrap pie-serv" aria-label="{esc(SERV_UI[lang]["servicios"])}"><ul>{serv}</ul></nav>' if SERVICIOS_ACTIVOS else ''}</footer>'''
 
 
 SERV_UI = {
@@ -268,20 +269,24 @@ def servicios_home(lang, aqui):
     return f'''<section class="pantalla fondo-suave" id="servicios" data-nombre="{esc(u['servicios'])}" data-nav="servicios"><div class="wrap"><div class="serv-cab rev"><h2>{esc(u['h2'])}</h2><p class="lead">{esc(u['lead'])}</p></div><div class="serv-grid">{cards}</div><p class="btns" style="margin-top:var(--e8)"><a class="btn" href="{rel(aqui, ruta('servicios', lang))}">{esc(u['todos'])} {ico('flecha')}</a></p></div></section>'''
 
 
-SERV_UI['es'].update(todos='Ver todos los servicios', pag_h1=('Servicios de ', 'diseño'),
-    pag_lead='Branding, tiendas online, redes sociales, diseño web, editorial y miniaturas de YouTube, para marcas de Colombia y de todo el mundo.',
-    para='Ideal para', ent='Qué recibes', porque='Por qué trabajar conmigo', ver_proy='Ver proyectos', ir='Ver servicio',
-    porque_items=[('Más de 8 años de experiencia', 'Diseño para marcas y equipos de Colombia, Estados Unidos y otros países.'), ('Estrategia antes que decoración', 'Cada decisión visual tiene una razón y se explica.'),
+SERV_UI['es'].update(h2='Áreas de especialidad', lead='Branding, sistemas de diseño, web y más: en lo que me especializo y cómo puedo ayudarte.',
+    todos='Ver todas las áreas', pag_h1=('Áreas de ', 'especialidad'),
+    pag_lead='Branding, manuales de marca, design systems, diseño web, tiendas online, redes sociales y diseño editorial: lo que hago y cómo trabajo.',
+    para='Ideal para', ent='Qué recibes', porque='Por qué trabajar conmigo', ver_proy='Ver proyectos', ir='Ver más',
+    porque_items=[('Más de 8 años de experiencia', 'Diseño para marcas, agencias y equipos de distintos países.'), ('Estrategia antes que decoración', 'Cada decisión visual tiene una razón y se explica.'),
                   ('Diseño accesible', 'Cuido contraste, legibilidad y claridad para que todo se lea y se use bien.'), ('Proceso claro', 'Trabajamos por etapas y siempre sabes en qué punto estamos.')],
-    proceso_gral=[('Cuéntame tu proyecto', 'Me escribes o llenas un brief y entiendo lo que necesitas.'), ('Propuesta', 'Te envío alcance, entregables y tiempos.'), ('Diseño', 'Trabajo por etapas, con revisiones claras.'), ('Entrega', 'Recibes tus archivos listos para usar.')],
-    proceso_h='Así trabajamos juntos', cta_p='Cuéntame qué necesitas y te respondo lo antes posible.', wa='Escribir por WhatsApp')
-SERV_UI['en'].update(todos='See all services', pag_h1=('Design ', 'services'),
-    pag_lead='Branding, online stores, social media, web design, editorial and YouTube thumbnails, for brands in Colombia and around the world.',
-    para='Ideal for', ent='What you get', porque='Why work with me', ver_proy='See projects', ir='View service',
-    porque_items=[('8+ years of experience', 'Design for brands and teams in Colombia, the United States and beyond.'), ('Strategy before decoration', 'Every visual decision has a reason and gets explained.'),
+    proceso_gral=[('Cuéntame tu proyecto', 'Me escribes y entiendo lo que necesitas.'), ('Propuesta', 'Te envío alcance, entregables y tiempos.'), ('Diseño', 'Trabajo por etapas, con revisiones claras.'), ('Entrega', 'Recibes tus archivos listos para usar.')],
+    proceso_h='Cómo trabajo', cta_p='Cuéntame qué necesitas y te respondo lo antes posible.', wa='Escribir por WhatsApp')
+SERV_UI['en'].update(h2='Areas of expertise', lead='Branding, design systems, web and more: what I specialize in and how I can help.',
+    todos='See all areas', pag_h1=('Areas of ', 'expertise'),
+    pag_lead='Branding, brand guidelines, design systems, web design, online stores, social media and editorial design: what I do and how I work.',
+    para='Ideal for', ent='What you get', porque='Why work with me', ver_proy='See projects', ir='Learn more',
+    porque_items=[('8+ years of experience', 'Design for brands, agencies and teams in different countries.'), ('Strategy before decoration', 'Every visual decision has a reason and gets explained.'),
                   ('Accessible design', 'I care about contrast, legibility and clarity so everything reads and works well.'), ('A clear process', 'We work in stages and you always know where we are.')],
-    proceso_gral=[('Tell me about your project', 'You write to me or fill in a brief and I understand what you need.'), ('Proposal', 'I send you scope, deliverables and timing.'), ('Design', 'I work in stages with clear reviews.'), ('Delivery', 'You receive your files ready to use.')],
-    proceso_h='How we work together', cta_p='Tell me what you need and I’ll get back to you as soon as I can.', wa='Message on WhatsApp')
+    proceso_gral=[('Tell me about your project', 'You write to me and I understand what you need.'), ('Proposal', 'I send you scope, deliverables and timing.'), ('Design', 'I work in stages with clear reviews.'), ('Delivery', 'You receive your files ready to use.')],
+    proceso_h='How I work', cta_p='Tell me what you need and I’ll get back to you as soon as I can.', wa='Message on WhatsApp')
+
+VIEJOS_SERV = {'es': ['es/miniaturas-youtube/', 'es/diseno-editorial/', 'es/manual-de-marca/'], 'en': ['en/youtube-thumbnails/', 'en/editorial-design/', 'en/shopify-online-stores/', 'en/brand-guidelines/']}
 
 SERV_IMG_DIR = os.path.join(AQUI, 'src', 'img', 'servicios')
 
@@ -635,8 +640,8 @@ if not MOSTRAR_SERVICIOS:   # textos para reclutadores y agencias (sin servicios
         pie='Senior Graphic Designer · Bogotá, Colombia')
     UI['es'].update(f_err='No pude enviar el mensaje. Escríbeme directamente por correo o LinkedIn.', f_lim='Has enviado varios mensajes seguidos. Intenta de nuevo más tarde o escríbeme por correo.')
     UI['en'].update(f_err='I couldn’t send the message. Please email me or message me on LinkedIn.', f_lim='You’ve sent several messages in a row. Try again later or email me.')
-    SERV_UI['es'].update(cta_h='Conectemos', cta_p='Si tu equipo o agencia busca una diseñadora senior o líder de diseño, escríbeme.', cta_b='Escríbeme')
-    SERV_UI['en'].update(cta_h='Let’s connect', cta_p='If your team or agency is looking for a senior designer or design lead, write to me.', cta_b='Get in touch')
+    SERV_UI['es'].update(cta_h='Conversemos', cta_p='Cuéntame sobre tu proyecto, tu equipo o la oportunidad que tienes en mente.', cta_b='Escríbeme')
+    SERV_UI['en'].update(cta_h='Let’s talk', cta_p='Tell me about your project, your team or the opportunity you have in mind.', cta_b='Get in touch')
 ICONOS_EXTRA = {
  'pantalla': '<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16.5V20"/>',
  'libro': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -957,7 +962,7 @@ def cta_home(lang, aqui):
 
 def pagina_inicio(lang):
     t = UI[lang]; aqui = ruta('inicio', lang)
-    cuerpo = hero2(lang, aqui) + galeria(lang, aqui) + estadisticas(lang) + (servicios_home(lang, aqui) if MOSTRAR_SERVICIOS else '') + bio(lang, aqui) + experiencia_home(lang, aqui) + formacion(lang, aqui) + cta_home(lang, aqui)
+    cuerpo = hero2(lang, aqui) + galeria(lang, aqui) + estadisticas(lang) + bio(lang, aqui) + experiencia_home(lang, aqui) + formacion(lang, aqui) + (servicios_home(lang, aqui) if SERVICIOS_ACTIVOS else '') + cta_home(lang, aqui)
     return pagina(lang, aqui, 'inicio', t['titulo_sitio'], t['desc_sitio'], cuerpo, ruta('inicio', 'en' if lang == 'es' else 'es'),
                   extra_head=esquema_home(lang) + '<link rel="preconnect" href="https://cdn.myportfolio.com" crossorigin>\n', extra_body=f'<script src="{rel(aqui, "animar.js")}" defer></script>', body_class='home inicio-pg')
 
@@ -1213,19 +1218,16 @@ def main():
     urls = []
     for lang in ('es', 'en'):
         for clave, fn in (('inicio', pagina_inicio), ('servicios', pagina_servicios), ('portafolio', pagina_portafolio), ('sobre', pagina_sobre), ('contacto', pagina_contacto)):
-            if clave == 'servicios' and not MOSTRAR_SERVICIOS: continue
+            if clave == 'servicios' and not SERVICIOS_ACTIVOS: continue
             if clave in ('sobre', 'contacto'):   # todo vive en el home: la página vieja redirige a su sección
                 escribir(ruta(clave, lang), redireccion(ruta(clave, lang), ruta('inicio', lang) + '#' + clave)); continue
             escribir(ruta(clave, lang), fn(lang)); urls.append(ruta(clave, lang))
         for k in ORDEN:
-            if MOSTRAR_SERVICIOS:
-                escribir(ruta_brief(k, lang), pagina_brief(k, lang))   # no van al sitemap ni tienen enlaces
-                escribir(ruta_serv(k, lang), pagina_servicio(k, lang)); urls.append(ruta_serv(k, lang))
-            else:   # se conservan las URLs viejas, pero llevan al portafolio (sin indexar)
-                destino = ruta('portafolio', lang)
-                escribir(ruta_brief(k, lang), redireccion(ruta_brief(k, lang), destino))
-                escribir(ruta_serv(k, lang), redireccion(ruta_serv(k, lang), destino))
-        if not MOSTRAR_SERVICIOS: escribir(ruta('servicios', lang), redireccion(ruta('servicios', lang), ruta('portafolio', lang)))
+            escribir(ruta_serv(k, lang), pagina_servicio(k, lang)); urls.append(ruta_serv(k, lang))
+        for kb in BRIEFS:   # los briefs antiguos ya no existen: redirigen a los servicios
+            escribir(ruta_brief(kb, lang), redireccion(ruta_brief(kb, lang), ruta('servicios', lang)))
+        for v in VIEJOS_SERV[lang]:
+            if not os.path.exists(os.path.join(DIST, v, 'index.html')): escribir(v, redireccion(v, ruta('servicios', lang)))
         for i, p in enumerate(D['proyectos']):
             escribir(proy_ruta(p['s'], lang), pagina_proyecto(i, lang)); urls.append(proy_ruta(p['s'], lang))
         for e in NUEVOS:
