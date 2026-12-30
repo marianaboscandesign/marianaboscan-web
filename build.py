@@ -11,7 +11,7 @@ PREVIEW = bool(os.environ.get('PREVIEW'))  # solo para ver el sitio en una vista
 SITIO = 'https://www.marianaboscan.com'          # dominio final (canonical, hreflang, sitemap)
 ENDPOINT = os.environ.get('ENDPOINT', 'https://script.google.com/macros/s/AKfycbyPGrFhGQFpCaKIa1HACdf1oGdl0Xd4BDnkbMsJFDCkpSmVYo_t8LmkTzR0RAoNGSaRxw/exec')  # misma URL /exec del formulario de revisa-logo
 SERVICIOS_ACTIVOS = True   # páginas de servicios (landing por servicio) con textos discretos; no aparecen en el menú principal
-MOSTRAR_SERVICIOS = False  # False = sitio de portafolio para reclutadores: sin servicios ni captación de clientes. True = vuelve todo.
+MOSTRAR_SERVICIOS = False  # False = textos de portafolio general (sin captación explícita de clientes). True = vuelve todo.
 FORM_LOGO = 'https://revisa.marianaboscan.com'
 EMAILS = {'es': 'hola@marianaboscan.com', 'en': 'hello@marianaboscan.com'}   # correo principal en español; alias en inglés
 WHATSAPP = 'https://wa.me/573243591199'
@@ -633,29 +633,29 @@ NUEVO = {
 }
 for _l in NUEVO: UI[_l].update(NUEVO[_l])
 
-if not MOSTRAR_SERVICIOS:   # textos para reclutadores y agencias (sin servicios ni captación de clientes)
+if not MOSTRAR_SERVICIOS:   # textos de portafolio general (tono neutro)
     UI['es'].update(
         titulo_sitio='Mariana Boscán | Design Team Lead y diseñadora gráfica senior',
         desc_sitio='Portafolio de Mariana Boscán, Design Team Lead y diseñadora gráfica senior con más de 8 años de experiencia en branding, web, UI, editorial y sistemas de diseño.',
-        hero_sub='Soy Mariana Boscán, Design Team Lead y diseñadora gráfica senior. Más de 8 años liderando y creando branding, web, UI y sistemas de diseño para equipos y agencias internacionales.',
+        hero_sub='Soy Mariana Boscán, diseñadora gráfica senior. Más de 8 años creando branding, web, UI y sistemas de diseño para marcas, equipos y agencias de distintos países.',
         hero_cta='Conectemos', vidrios=[('Branding', 'Identidad visual', 'capas'), ('Web y UI', 'Sitios y sistemas', 'pantalla'), ('Editorial', 'Informes y marcas', 'libro'), ('Social', 'Contenido digital', 'chat')],
         port_lead='Identidades de marca, web, UI, social media, piezas editoriales y casos de estudio.',
         contacto_cta='Conectemos', contacto_btn='Escríbeme', contacto_h1=('Conectemos', ''),
-        contacto_lead='Si tu equipo o agencia busca una diseñadora senior o líder de diseño, escríbeme y conversamos.',
+        contacto_lead='Cuéntame sobre tu proyecto, tu marca o la idea que tienes en mente y conversamos.',
         pie='Diseñadora gráfica senior · Bogotá, Colombia')
     UI['en'].update(
         titulo_sitio='Mariana Boscán | Design Team Lead & Senior Graphic Designer',
         desc_sitio='Portfolio of Mariana Boscán, Design Team Lead and senior graphic designer with 8+ years of experience in branding, web, UI, editorial and design systems.',
-        hero_sub='I’m Mariana Boscán, a Design Team Lead and senior graphic designer. 8+ years leading and creating branding, web, UI and design systems for international teams and agencies.',
+        hero_sub='I’m Mariana Boscán, a senior graphic designer. 8+ years creating branding, web, UI and design systems for brands, teams and agencies across different countries.',
         hero_cta='Let’s connect', vidrios=[('Branding', 'Visual identity', 'capas'), ('Web & UI', 'Sites & systems', 'pantalla'), ('Editorial', 'Reports & brands', 'libro'), ('Social', 'Digital content', 'chat')],
         port_lead='Brand identities, web, UI, social media, editorial pieces and case studies.',
         contacto_cta='Let’s connect', contacto_btn='Get in touch', contacto_h1=('Let’s ', 'connect'),
-        contacto_lead='If your team or agency is looking for a senior designer or design lead, write to me and let’s talk.',
+        contacto_lead='Tell me about your project, your brand or the idea you have in mind and let’s talk.',
         pie='Senior Graphic Designer · Bogotá, Colombia')
     UI['es'].update(f_err='No pude enviar el mensaje. Escríbeme directamente por correo o LinkedIn.', f_lim='Has enviado varios mensajes seguidos. Intenta de nuevo más tarde o escríbeme por correo.')
     UI['en'].update(f_err='I couldn’t send the message. Please email me or message me on LinkedIn.', f_lim='You’ve sent several messages in a row. Try again later or email me.')
-    SERV_UI['es'].update(cta_h='Conversemos', cta_p='Cuéntame sobre tu proyecto, tu equipo o la oportunidad que tienes en mente.', cta_b='Escríbeme')
-    SERV_UI['en'].update(cta_h='Let’s talk', cta_p='Tell me about your project, your team or the opportunity you have in mind.', cta_b='Get in touch')
+    SERV_UI['es'].update(cta_h='Conversemos', cta_p='Cuéntame sobre tu proyecto o la idea que tienes en mente.', cta_b='Escríbeme')
+    SERV_UI['en'].update(cta_h='Let’s talk', cta_p='Tell me about your project or the idea you have in mind.', cta_b='Get in touch')
 ICONOS_EXTRA = {
  'i_spark': '<path d="m12 3 2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/>',
  'i_refresh': '<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
@@ -701,11 +701,11 @@ HF = {
  'es': dict(archivo='Mariana Boscán — Portafolio', borrador='Borrador', compartir='Conectemos', paginas='Páginas', capas='Capas', diseno='Diseño', prototipo='Prototipo',
             pags=('inicio', 'portafolio', 'sobre', 'contacto'), cap=('Portafolio', 'Hero', 'Titular', 'Subtítulo', 'Retrato', 'Botón'),
             props=[('Cargo', 'Design Team Lead'), ('Experiencia', '8+ años'), ('Enfoque', 'Branding · Web · UI'), ('Ubicación', 'Bogotá · Remoto')],
-            estado='Abierta a roles remotos', color='Color', tipo='Tipografía', tu='Tú', pin_t='Mariana', pin_p='¡Hola! Abierta a roles remotos con equipos de EE. UU.', marco='Hero · 1440 × 900'),
+            estado='Portafolio 2026', color='Color', tipo='Tipografía', tu='Tú', pin_t='Mariana', pin_p='¡Hola! Bienvenido a mi portafolio.', marco='Hero · 1440 × 900'),
  'en': dict(archivo='Mariana Boscán — Portfolio', borrador='Draft', compartir='Let’s connect', paginas='Pages', capas='Layers', diseno='Design', prototipo='Prototype',
             pags=('inicio', 'portafolio', 'sobre', 'contacto'), cap=('Portfolio', 'Hero', 'Headline', 'Subtitle', 'Portrait', 'Button'),
             props=[('Role', 'Design Team Lead'), ('Experience', '8+ years'), ('Focus', 'Branding · Web · UI'), ('Location', 'Bogotá · Remote')],
-            estado='Open to remote roles', color='Color', tipo='Typography', tu='You', pin_t='Mariana', pin_p='Hi! Open to remote roles with US teams.', marco='Hero · 1440 × 900'),
+            estado='Portfolio 2026', color='Color', tipo='Typography', tu='You', pin_t='Mariana', pin_p='Hi! Welcome to my portfolio.', marco='Hero · 1440 × 900'),
 }
 _I = lambda d: f'<svg viewBox="0 0 16 16" aria-hidden="true">{d}</svg>'
 HF_ICO = {
@@ -764,12 +764,12 @@ z();addEventListener('resize',z);if(document.fonts&&document.fonts.ready)documen
 
 
 HC = {
- 'es': dict(anuncio='Abierta a roles remotos con equipos de EE. UU. · Design Team Lead en Partner in Publishing', anuncio_cta='Escríbeme', nav_exp='Experiencia', et_exp='Experiencia', exp_titulo='Dónde he trabajado', exp_ver='Ver experiencia completa', actual='Actual', fab='Contáctame', fab_t='Abrir opciones de contacto', fab_items=('Escríbeme por correo', 'WhatsApp', 'LinkedIn'), et_obra='Portafolio', et_sobre='Sobre mí', et_contacto='Contacto', stats=[('8+', 'Años de experiencia'), ('5', 'Empresas y agencias'), ('{n}', 'Proyectos en el portafolio'), ('ES · EN', 'Español nativo · Inglés conversacional')], nav_cta='Conectemos', etiqueta='Diseñadora gráfica senior',
+ 'es': dict(anuncio='Branding, web, UI y sistemas de diseño · Bogotá, Colombia', anuncio_cta='Escríbeme', nav_exp='Experiencia', et_exp='Experiencia', exp_titulo='Dónde he trabajado', exp_ver='Ver experiencia completa', actual='Actual', fab='Contáctame', fab_t='Abrir opciones de contacto', fab_items=('Escríbeme por correo', 'WhatsApp', 'LinkedIn'), et_obra='Portafolio', et_sobre='Sobre mí', et_contacto='Contacto', stats=[('8+', 'Años de experiencia'), ('5', 'Empresas y agencias'), ('{n}', 'Proyectos en el portafolio'), ('ES · EN', 'Español nativo · Inglés conversacional')], nav_cta='Conectemos', etiqueta='Diseñadora gráfica senior',
          ahora='Ahora mismo', ahora_t='Liderando el equipo de diseño de una agencia de EE. UU.', chips=['Branding', 'Web', 'UI', 'Design systems', 'Accesibilidad'], cita='“Diseño con estrategia, con foco en el detalle.”',
-         titulo='Design Team Lead · Diseñadora gráfica senior', anio='Portafolio', caps=['8+ años de experiencia', 'Branding · Web · UI · Design systems', 'Bogotá · Remoto'], estado='Abierta a roles remotos', scroll='Desliza'),
- 'en': dict(anuncio='Open to remote roles with US teams · Design Team Lead at Partner in Publishing', anuncio_cta='Get in touch', nav_exp='Experience', et_exp='Experience', exp_titulo='Where I’ve worked', exp_ver='View full experience', actual='Current', fab='Let’s talk', fab_t='Open contact options', fab_items=('Email me', 'WhatsApp', 'LinkedIn'), et_obra='Portfolio', et_sobre='About', et_contacto='Contact', stats=[('8+', 'Years of experience'), ('5', 'Companies & agencies'), ('{n}', 'Projects in the portfolio'), ('ES · EN', 'Spanish native · English conversational')], nav_cta='Let’s connect', etiqueta='Senior Graphic Designer',
+         titulo='Design Team Lead · Diseñadora gráfica senior', anio='Portafolio', caps=['8+ años de experiencia', 'Branding · Web · UI · Design systems', 'Bogotá · Remoto'], estado='Portafolio 2026', scroll='Desliza'),
+ 'en': dict(anuncio='Branding, web, UI and design systems · Bogotá, Colombia', anuncio_cta='Get in touch', nav_exp='Experience', et_exp='Experience', exp_titulo='Where I’ve worked', exp_ver='View full experience', actual='Current', fab='Let’s talk', fab_t='Open contact options', fab_items=('Email me', 'WhatsApp', 'LinkedIn'), et_obra='Portfolio', et_sobre='About', et_contacto='Contact', stats=[('8+', 'Years of experience'), ('5', 'Companies & agencies'), ('{n}', 'Projects in the portfolio'), ('ES · EN', 'Spanish native · English conversational')], nav_cta='Let’s connect', etiqueta='Senior Graphic Designer',
          ahora='Right now', ahora_t='Leading the design team at a US-based agency', chips=['Branding', 'Web', 'UI', 'Design systems', 'Accessibility'], cita='“Strategic design, obsessed with the details.”',
-         titulo='Design Team Lead · Senior Graphic Designer', anio='Portfolio', caps=['8+ years of experience', 'Branding · Web · UI · Design systems', 'Bogotá · Remote'], estado='Open to remote roles', scroll='Scroll'),
+         titulo='Design Team Lead · Senior Graphic Designer', anio='Portfolio', caps=['8+ years of experience', 'Branding · Web · UI · Design systems', 'Bogotá · Remote'], estado='Portfolio 2026', scroll='Scroll'),
 }
 
 
